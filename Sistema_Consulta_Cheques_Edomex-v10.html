@@ -1,0 +1,1168 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sistema de Consulta y Entrega de Cheques - Gobierno del Estado de México</title>
+  <style>
+    :root {
+      --edomex-guinda: #691C32;
+      --edomex-guinda-oscuro: #4e1324;
+      --edomex-dorado: #BC955C;
+      --edomex-dorado-claro: #DDC9A3;
+      --edomex-gris: #F4F5F7;
+      --texto-oscuro: #212529;
+      --borde-suave: #dee2e6;
+      --verde-exito: #198754;
+      --verde-fondo: #d1e7dd;
+      --azul-info: #0d6efd;
+      --amarillo-aviso: #ffc107;
+      --rojo-peligro: #dc3545;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--edomex-gris);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      color: var(--texto-oscuro);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Cintillo Superior Oficial */
+    .top-bar-edomex {
+      background-color: #ffffff;
+      border-bottom: 3px solid var(--edomex-dorado);
+      padding: 0.65rem 1.75rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .edomex-identidad {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .edomex-separador {
+      width: 2px;
+      height: 44px;
+      background-color: var(--edomex-dorado);
+    }
+
+    .edomex-texto-institucional {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .edomex-gob {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--edomex-dorado);
+      text-transform: uppercase;
+      line-height: 1.1;
+    }
+
+    .edomex-estado {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--edomex-guinda);
+      letter-spacing: 0.02em;
+      line-height: 1.15;
+    }
+
+    .edomex-lema {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #5a5a5a;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    /* Barra de Sistema */
+    .navbar {
+      background-color: var(--edomex-guinda);
+      border-bottom: 4px solid var(--edomex-dorado);
+      color: #fff;
+      padding: 0.75rem 1.75rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.14);
+    }
+
+    .navbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .navbar-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .navbar-subtitle {
+      font-size: 0.84rem;
+      color: var(--edomex-dorado-claro);
+      font-weight: 500;
+    }
+
+    .badge-institucional {
+      background-color: rgba(255,255,255,0.12);
+      border: 1px solid var(--edomex-dorado);
+      color: #fff;
+      padding: 0.35rem 0.85rem;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.82rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    /* Contenedor Principal */
+    .container {
+      max-width: 1400px;
+      width: 100%;
+      margin: 1.5rem auto;
+      padding: 0 1.25rem;
+      flex: 1;
+    }
+
+    /* Pestañas */
+    .nav-tabs {
+      display: flex;
+      border-bottom: 2px solid var(--edomex-guinda);
+      margin-bottom: 1.5rem;
+      gap: 0.35rem;
+    }
+
+    .nav-link {
+      background: #fff;
+      border: 1px solid var(--borde-suave);
+      border-bottom: none;
+      padding: 0.75rem 1.4rem;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--edomex-guinda);
+      cursor: pointer;
+      border-radius: 6px 6px 0 0;
+      transition: all 0.2s;
+      user-select: none;
+    }
+
+    .nav-link:hover {
+      background-color: #f8e9ed;
+    }
+
+    .nav-link.active {
+      background-color: var(--edomex-guinda);
+      color: #fff;
+      border-color: var(--edomex-guinda);
+    }
+
+    /* Tarjetas */
+    .card {
+      background: #fff;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      overflow: hidden;
+      margin-bottom: 1.5rem;
+      border-top: 3px solid var(--edomex-dorado);
+    }
+
+    .card-header {
+      background: #fff;
+      padding: 1rem 1.5rem;
+      border-bottom: 1px solid var(--borde-suave);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .card-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--edomex-guinda);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .card-body {
+      padding: 1.5rem;
+    }
+
+    /* Formularios y Grids */
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+      align-items: flex-end;
+    }
+
+    .col-8 {
+      flex: 1 1 60%;
+      min-width: 260px;
+    }
+
+    .col-6 {
+      flex: 1 1 48%;
+      min-width: 260px;
+    }
+
+    .col-4 {
+      flex: 1 1 30%;
+      min-width: 200px;
+    }
+
+    .form-label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 0.4rem;
+      font-size: 0.92rem;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 0.55rem 0.85rem;
+      font-size: 0.95rem;
+      border: 1px solid #ced4da;
+      border-radius: 6px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .form-control:focus {
+      border-color: var(--edomex-guinda);
+      box-shadow: 0 0 0 3px rgba(105, 28, 50, 0.15);
+    }
+
+    .form-control-lg {
+      padding: 0.75rem 1rem;
+      font-size: 1.05rem;
+    }
+
+    /* Botones */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.55rem 1rem;
+      font-size: 0.92rem;
+      font-weight: 600;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-lg {
+      padding: 0.75rem 1.25rem;
+      font-size: 1.05rem;
+      width: 100%;
+    }
+
+    .btn-sm {
+      padding: 0.3rem 0.65rem;
+      font-size: 0.82rem;
+    }
+
+    .btn-edomex {
+      background-color: var(--edomex-guinda);
+      color: #fff;
+    }
+
+    .btn-edomex:hover {
+      background-color: var(--edomex-guinda-oscuro);
+    }
+
+    .btn-secondary {
+      background-color: #fff;
+      border-color: #6c757d;
+      color: #495057;
+    }
+
+    .btn-secondary:hover {
+      background-color: #6c757d;
+      color: #fff;
+    }
+
+    .btn-warning {
+      background-color: #fff;
+      border-color: var(--amarillo-aviso);
+      color: #664d03;
+    }
+
+    .btn-warning:hover {
+      background-color: var(--amarillo-aviso);
+      color: #000;
+    }
+
+    .btn-success {
+      background-color: var(--verde-exito);
+      color: #fff;
+    }
+
+    .btn-success:hover {
+      background-color: #146c43;
+    }
+
+    .btn-danger {
+      background-color: var(--rojo-peligro);
+      color: #fff;
+    }
+
+    .btn-danger:hover {
+      background-color: #bb2d3b;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .ms-auto {
+      margin-left: auto;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-block;
+      padding: 0.35rem 0.7rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      border-radius: 5px;
+      color: #fff;
+    }
+
+    .bg-secondary { background-color: #6c757d; }
+    .bg-success { background-color: var(--verde-exito); }
+    .bg-primary { background-color: var(--azul-info); }
+
+    /* Tabla */
+    .table-responsive {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--borde-suave);
+      border-radius: 6px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      white-space: nowrap;
+    }
+
+    thead {
+      background-color: var(--edomex-guinda);
+      color: #fff;
+    }
+
+    th, td {
+      padding: 0.6rem 0.75rem;
+      border: 1px solid var(--borde-suave);
+      text-align: left;
+    }
+
+    tbody tr:hover {
+      background-color: #f8f9fa;
+    }
+
+    .fila-entregada {
+      background-color: var(--verde-fondo) !important;
+    }
+
+    .text-center { text-align: center; }
+    .text-muted { color: #6c757d; }
+
+    /* Alertas y Tarjetas de Resultado Usuario */
+    .alert {
+      padding: 1rem 1.25rem;
+      border-radius: 6px;
+      margin-top: 1rem;
+      font-weight: 500;
+    }
+
+    .alert-warning {
+      background-color: #fff3cd;
+      border: 1px solid #ffecb5;
+      color: #664d03;
+    }
+
+    .alert-danger {
+      background-color: #f8d7da;
+      border: 1px solid #f5c2c7;
+      color: #842029;
+    }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+      gap: 1rem;
+      margin-top: 1.25rem;
+    }
+
+    .result-card {
+      border: 1px solid var(--borde-suave);
+      border-left: 5px solid var(--edomex-guinda);
+      border-radius: 6px;
+      padding: 1.15rem;
+      background: #fff;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.04);
+    }
+
+    .result-card h4 {
+      color: var(--edomex-guinda);
+      margin-bottom: 0.35rem;
+    }
+
+    .result-list {
+      list-style: none;
+      margin: 0.75rem 0;
+      font-size: 0.92rem;
+    }
+
+    .result-list li {
+      padding: 0.25rem 0;
+      border-bottom: 1px dashed #e9ecef;
+    }
+
+    .instrucciones-entrega {
+      margin-top: 0.9rem;
+      padding: 0.85rem 1rem;
+      background-color: #fff8e6;
+      border: 1px solid #ffe08a;
+      border-left: 4px solid var(--edomex-dorado);
+      border-radius: 6px;
+      font-size: 0.88rem;
+      color: #4a3800;
+    }
+
+    .instrucciones-entrega p {
+      margin-bottom: 0.45rem;
+    }
+
+    .instrucciones-entrega ol {
+      margin-left: 1.25rem;
+      margin-bottom: 0.6rem;
+    }
+
+    .instrucciones-entrega li {
+      margin-bottom: 0.2rem;
+    }
+
+    .horario-box {
+      padding-top: 0.45rem;
+      border-top: 1px dashed #e0c26b;
+      font-weight: 600;
+      color: var(--edomex-guinda);
+    }
+
+    /* Pantalla de Acceso Administrador */
+    .login-box {
+      max-width: 420px;
+      margin: 1rem auto;
+      padding: 1.75rem;
+      border: 1px solid var(--borde-suave);
+      border-top: 4px solid var(--edomex-guinda);
+      border-radius: 8px;
+      background-color: #fff;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+      text-align: center;
+    }
+
+    .login-box h4 {
+      color: var(--edomex-guinda);
+      margin-bottom: 0.4rem;
+    }
+
+    .login-box p {
+      color: #6c757d;
+      font-size: 0.9rem;
+      margin-bottom: 1.25rem;
+    }
+
+    /* Pie de Página Institucional */
+    .footer-edomex {
+      background-color: var(--edomex-guinda-oscuro);
+      border-top: 4px solid var(--edomex-dorado);
+      color: #fff;
+      padding: 1.25rem 1.75rem;
+      margin-top: 2.5rem;
+      font-size: 0.85rem;
+    }
+
+    .footer-content {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .footer-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Encabezado Institucional Oficial Gobierno del Estado de México -->
+  <header class="top-bar-edomex">
+    <div class="edomex-identidad">
+      <!-- Escudo Heráldico del Estado de México (SVG Vectorial de Alta Definición) -->
+      <svg viewBox="0 0 120 140" width="54" height="62" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Escudo del Estado de México">
+        <!-- Corona / Penacho Superior -->
+        <path d="M35 16 Q60 4 85 16 L80 24 Q60 15 40 24 Z" fill="#BC955C" stroke="#691C32" stroke-width="2"/>
+        <circle cx="60" cy="11" r="4" fill="#691C32"/>
+        <circle cx="46" cy="14" r="3" fill="#691C32"/>
+        <circle cx="74" cy="14" r="3" fill="#691C32"/>
+        <!-- Cuerpo del Escudo -->
+        <path d="M18 24 H102 V76 C102 108 60 130 60 130 C60 130 18 108 18 76 Z" fill="#691C32" stroke="#BC955C" stroke-width="4.5"/>
+        <!-- Marco Interior Dorado -->
+        <path d="M25 30 H95 V74 C95 101 60 120 60 120 C60 120 25 101 25 74 Z" fill="none" stroke="#DDC9A3" stroke-width="1.5"/>
+        <!-- Cuartel Superior (Libertad / Sol y Volcán) -->
+        <path d="M26 56 L45 38 L60 50 L75 36 L94 56 Z" fill="#BC955C"/>
+        <circle cx="60" cy="39" r="6" fill="#FFF"/>
+        <!-- Franja Central (Trabajo) -->
+        <rect x="26" y="56" width="68" height="14" fill="#FFF"/>
+        <text x="60" y="66" font-size="8.5" font-weight="800" text-anchor="middle" fill="#691C32" font-family="sans-serif" letter-spacing="1">LIBERTAD</text>
+        <!-- Cuartel Inferior (Cultura / Libro y Engranaje) -->
+        <path d="M38 78 H82 V92 Q60 98 38 92 Z" fill="#DDC9A3"/>
+        <line x1="60" y1="78" x2="60" y2="95" stroke="#691C32" stroke-width="2"/>
+        <!-- Listón Inferior -->
+        <path d="M22 104 Q60 116 98 104 L94 114 Q60 125 26 114 Z" fill="#BC955C"/>
+        <text x="60" y="113" font-size="6.5" font-weight="800" text-anchor="middle" fill="#FFF" font-family="sans-serif">TRABAJO Y CULTURA</text>
+      </svg>
+
+      <div class="edomex-separador"></div>
+
+      <!-- Logotipo Institucional Gobierno del Estado de México -->
+      <div class="edomex-texto-institucional">
+        <span class="edomex-gob">Gobierno del</span>
+        <span class="edomex-estado">ESTADO DE MÉXICO</span>
+        <span class="edomex-lema">El Poder de Servir</span>
+      </div>
+    </div>
+
+    <!-- Emblema Geométrico Institucional Edomex -->
+    <div style="display: flex; align-items: center; gap: 0.75rem;">
+      <div style="text-align: right;">
+        <div style="font-size: 0.85rem; font-weight: 700; color: var(--edomex-guinda);">Subdirección de Control de Pagos</div>
+        <div style="font-size: 0.76rem; color: #6c757d;">Dirección General de Personal</div>
+      </div>
+      <svg viewBox="0 0 64 64" width="46" height="46" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Emblema Institucional Edomex">
+        <rect x="2" y="2" width="60" height="60" rx="10" fill="#691C32"/>
+        <polygon points="32,10 54,32 32,54 10,32" fill="none" stroke="#BC955C" stroke-width="3.5"/>
+        <polygon points="32,18 46,32 32,46 18,32" fill="#BC955C"/>
+        <circle cx="32" cy="32" r="5" fill="#691C32"/>
+      </svg>
+    </div>
+  </header>
+
+  <!-- Barra de Navegación del Sistema -->
+  <nav class="navbar">
+    <div class="navbar-brand">
+      <div>
+        <div class="navbar-title">Sistema de Consulta y Entrega de Cheques</div>
+        <div class="navbar-subtitle">Módulo de consulta de pago de nómina con cheque</div>
+      </div>
+    </div>
+
+    <div class="badge-institucional">
+      <span>🏛️</span>
+      <span>EDOMEX | Control de Pagos</span>
+    </div>
+  </nav>
+
+  <div class="container">
+    <!-- Navegación por Pestañas -->
+    <div class="nav-tabs" role="tablist">
+      <button type="button" class="nav-link active" id="tab-btn-usuario">
+        👤 Consulta Usuario
+      </button>
+      <button type="button" class="nav-link" id="tab-btn-admin">
+        🔐 Administrador
+      </button>
+    </div>
+
+    <!-- PESTAÑA 1: CONSULTA USUARIO -->
+    <div id="pane-usuario" style="display: block;">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Buscador de Cheques</div>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-8">
+              <label for="inputBusquedaUsuario" class="form-label">Ingresa tu ID RH o Nombre completo:</label>
+              <input type="text" class="form-control form-control-lg" id="inputBusquedaUsuario" placeholder="Ej. 123456 o JUAN PEREZ LOPEZ">
+            </div>
+            <div class="col-4">
+              <button type="button" class="btn btn-edomex btn-lg" id="btnBuscarUsuario">
+                🔍 Buscar Cheque
+              </button>
+            </div>
+          </div>
+          <div id="resultadoUsuario"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PESTAÑA 2: PANEL DE ADMINISTRADOR -->
+    <div id="pane-admin" style="display: none;">
+      
+      <!-- Bloqueo con Contraseña -->
+      <div id="admin-login-container">
+        <div class="login-box">
+          <h4>Acceso Restringido</h4>
+          <p>Ingresa la contraseña para acceder al Panel de Administrador</p>
+          <div style="margin-bottom: 1rem; text-align: left;">
+            <label for="inputPasswordAdmin" class="form-label">Contraseña:</label>
+            <input type="password" class="form-control" id="inputPasswordAdmin" placeholder="••••••••">
+          </div>
+          <button type="button" class="btn btn-edomex" style="width: 100%;" id="btnIngresarAdmin">
+            🔓 Ingresar
+          </button>
+          <div id="errorLoginAdmin"></div>
+        </div>
+      </div>
+
+      <!-- Contenido del Administrador (Oculto hasta autenticar) -->
+      <div id="admin-content-container" style="display: none;">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Panel de Administrador - Carga y Entrega de Cheques</div>
+            <div style="display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap;">
+              <span id="estadoCarga" class="badge bg-secondary">Estado: Esperando selección de archivo CSV...</span>
+              <button type="button" class="btn btn-sm btn-secondary" id="btnCerrarSesionAdmin">🔒 Cerrar Sesión</button>
+            </div>
+          </div>
+          <div class="card-body">
+            
+            <!-- Carga de CSV y Búsqueda -->
+            <div class="row">
+              <div class="col-6">
+                <label for="archivoCSV" class="form-label">Cargar base de datos (CSV):</label>
+                <input class="form-control" type="file" id="archivoCSV" accept=".csv">
+              </div>
+              <div class="col-6">
+                <label for="busquedaAdmin" class="form-label">Filtro rápido (ID RH, Nombre o Cheque):</label>
+                <input type="text" class="form-control" id="busquedaAdmin" placeholder="Escribe para filtrar o marcar...">
+              </div>
+            </div>
+
+            <!-- Botonera de Acciones -->
+            <div class="toolbar">
+              <button type="button" class="btn btn-edomex" id="btnConsultarMarcar">
+                🔍 Consultar y Marcar
+              </button>
+              <button type="button" class="btn btn-secondary" id="btnVerTodos">
+                👁 Ver Todos
+              </button>
+              <button type="button" class="btn btn-warning" id="btnLimpiarVista">
+                🧹 Limpiar Vista
+              </button>
+              <button type="button" class="btn btn-success" id="btnDescargarCSV">
+                💾 Descargar CSV (Solo Entregados)
+              </button>
+              <button type="button" class="btn btn-danger ms-auto" id="btnBorrarDatos">
+                🗑 Borrar Datos Guardados
+              </button>
+            </div>
+
+            <!-- Tabla de Registros -->
+            <div class="table-responsive">
+              <table id="tablaCheques">
+                <thead>
+                  <tr>
+                    <th>Fecha pago</th>
+                    <th>ID RH</th>
+                    <th>Nombre</th>
+                    <th>Tipo pago</th>
+                    <th>Unidad Adm.</th>
+                    <th>Plaza Int.</th>
+                    <th>Banco</th>
+                    <th>Número de Cheque</th>
+                    <th>Folio/Chq Ant.</th>
+                    <th>Total pago</th>
+                    <th>Est. Chq</th>
+                    <th>Estatus</th>
+                    <th>Entregado</th>
+                    <th>Fijo</th>
+                    <th class="text-center">Acción</th>
+                  </tr>
+                </thead>
+                <tbody id="cuerpoTabla">
+                  <tr>
+                    <td colspan="15" class="text-center text-muted" style="padding: 2rem;">
+                      No hay registros cargados. Selecciona un archivo CSV para comenzar.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Pie de Página Institucional -->
+  <footer class="footer-edomex">
+    <div class="footer-content">
+      <div class="footer-brand">
+        <svg viewBox="0 0 64 64" width="34" height="34" xmlns="http://www.w3.org/2000/svg">
+          <rect x="2" y="2" width="60" height="60" rx="10" fill="#BC955C"/>
+          <polygon points="32,12 52,32 32,52 12,32" fill="none" stroke="#691C32" stroke-width="4"/>
+          <circle cx="32" cy="32" r="6" fill="#691C32"/>
+        </svg>
+        <div>
+          <strong>Gobierno del Estado de México</strong><br>
+          <span style="color: var(--edomex-dorado-claro); font-size: 0.78rem;">Subdirección de Control de Pagos • Toluca, Estado de México</span>
+        </div>
+      </div>
+      <div style="color: var(--edomex-dorado-claro); font-size: 0.78rem;">
+        Atención: Lunes a viernes de 9:00 a 18:00 horas
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const CLAVE_ADMIN = 'ScP2026';
+    let adminAutenticado = false;
+    let registros = [];
+
+    try {
+      const guardados = localStorage.getItem('cheques_edomex');
+      if (guardados) {
+        registros = JSON.parse(guardados);
+      }
+    } catch (err) {
+      registros = [];
+    }
+
+    function normalizarTexto(txt) {
+      return (txt || '')
+        .toString()
+        .normalize('NFD')
+        .replace(/[̀-ͯ]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .toUpperCase();
+    }
+
+    function esCancelado(reg) {
+      const est = normalizarTexto(reg.estatus);
+      const estChq = normalizarTexto(reg.estChq);
+      return est.includes('CANCELAD') || estChq.includes('CANCELAD');
+    }
+
+    function activarPestana(pestana) {
+      const btnUsuario = document.getElementById('tab-btn-usuario');
+      const btnAdmin = document.getElementById('tab-btn-admin');
+      const paneUsuario = document.getElementById('pane-usuario');
+      const paneAdmin = document.getElementById('pane-admin');
+
+      if (pestana === 'admin') {
+        btnUsuario.classList.remove('active');
+        btnAdmin.classList.add('active');
+        paneUsuario.style.display = 'none';
+        paneAdmin.style.display = 'block';
+
+        if (!adminAutenticado) {
+          document.getElementById('admin-login-container').style.display = 'block';
+          document.getElementById('admin-content-container').style.display = 'none';
+          document.getElementById('inputPasswordAdmin').focus();
+        } else {
+          document.getElementById('admin-login-container').style.display = 'none';
+          document.getElementById('admin-content-container').style.display = 'block';
+        }
+      } else {
+        btnAdmin.classList.remove('active');
+        btnUsuario.classList.add('active');
+        paneAdmin.style.display = 'none';
+        paneUsuario.style.display = 'block';
+      }
+    }
+
+    function validarAccesoAdmin() {
+      const inputPass = document.getElementById('inputPasswordAdmin');
+      const errorDiv = document.getElementById('errorLoginAdmin');
+      if (inputPass.value === CLAVE_ADMIN) {
+        adminAutenticado = true;
+        inputPass.value = '';
+        errorDiv.innerHTML = '';
+        document.getElementById('admin-login-container').style.display = 'none';
+        document.getElementById('admin-content-container').style.display = 'block';
+      } else {
+        errorDiv.innerHTML = '<div class="alert alert-danger" style="margin-top: 0.9rem; padding: 0.65rem;">Contraseña incorrecta. Intenta nuevamente.</div>';
+        inputPass.value = '';
+        inputPass.focus();
+      }
+    }
+
+    function cerrarSesionAdmin() {
+      adminAutenticado = false;
+      document.getElementById('admin-content-container').style.display = 'none';
+      document.getElementById('admin-login-container').style.display = 'block';
+      document.getElementById('errorLoginAdmin').innerHTML = '';
+    }
+
+    function actualizarEstado(texto, claseBadge) {
+      const badge = document.getElementById('estadoCarga');
+      badge.textContent = 'Estado: ' + texto;
+      badge.className = 'badge ' + claseBadge;
+    }
+
+    function guardarEnLocal() {
+      try {
+        localStorage.setItem('cheques_edomex', JSON.stringify(registros));
+      } catch (err) {
+        console.warn('No se pudo guardar en localStorage:', err);
+      }
+    }
+
+    function parsearLineaCSV(linea) {
+      const resultado = [];
+      let actual = '';
+      let dentroComillas = false;
+      for (let i = 0; i < linea.length; i++) {
+        const char = linea[i];
+        if (char === '"') {
+          dentroComillas = !dentroComillas;
+        } else if (char === ',' && !dentroComillas) {
+          resultado.push(actual.trim());
+          actual = '';
+        } else {
+          actual += char;
+        }
+      }
+      resultado.push(actual.trim());
+      return resultado;
+    }
+
+    function cargarCSV(event) {
+      const archivo = event.target.files[0];
+      if (!archivo) return;
+
+      const lector = new FileReader();
+      lector.onload = function(e) {
+        const contenido = e.target.result;
+        const lineas = contenido.split(/\r?\n/).filter(function(l) {
+          return l.trim() !== '';
+        });
+
+        if (lineas.length < 2) {
+          alert('El archivo CSV parece estar vacío o no tiene registros.');
+          return;
+        }
+
+        registros = [];
+        for (let i = 1; i < lineas.length; i++) {
+          const cols = parsearLineaCSV(lineas[i]);
+          registros.push({
+            fechaPago: cols[0] || '',
+            idRh: cols[1] || '',
+            nombre: cols[2] || '',
+            tipoPago: cols[3] || '',
+            unidadAdm: cols[4] || '',
+            plazaInt: cols[5] || '',
+            banco: cols[6] || '',
+            numCheque: cols[7] || '',
+            folioAnt: cols[8] || '',
+            totalPago: cols[9] || '',
+            estChq: cols[10] || '',
+            estatus: cols[11] || '',
+            entregado: cols[12] || 'NO',
+            fijo: cols[13] || ''
+          });
+        }
+        guardarEnLocal();
+        const activos = registros.filter(function(r) { return !esCancelado(r); });
+        actualizarEstado(activos.length + ' registros activos cargados', 'bg-success');
+        renderizarTabla(activos);
+      };
+      lector.readAsText(archivo, 'UTF-8');
+    }
+
+    function renderizarTabla(lista) {
+      const tbody = document.getElementById('cuerpoTabla');
+      tbody.innerHTML = '';
+
+      const listaFiltrada = (lista || []).filter(function(reg) {
+        return !esCancelado(reg);
+      });
+
+      if (listaFiltrada.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="15" class="text-center text-muted" style="padding: 2rem;">No se encontraron registros para mostrar.</td></tr>';
+        return;
+      }
+
+      listaFiltrada.forEach(function(reg) {
+        const indexReal = registros.indexOf(reg);
+        const esEntregado = (reg.entregado || '').toUpperCase() === 'SI' || (reg.fijo || '').toUpperCase() === 'ENTREGADO';
+        const tr = document.createElement('tr');
+        if (esEntregado) {
+          tr.classList.add('fila-entregada');
+        }
+
+        tr.innerHTML =
+          '<td>' + reg.fechaPago + '</td>' +
+          '<td><strong>' + reg.idRh + '</strong></td>' +
+          '<td>' + reg.nombre + '</td>' +
+          '<td>' + reg.tipoPago + '</td>' +
+          '<td>' + reg.unidadAdm + '</td>' +
+          '<td>' + reg.plazaInt + '</td>' +
+          '<td>' + reg.banco + '</td>' +
+          '<td><strong>' + reg.numCheque + '</strong></td>' +
+          '<td>' + reg.folioAnt + '</td>' +
+          '<td>' + reg.totalPago + '</td>' +
+          '<td>' + reg.estChq + '</td>' +
+          '<td>' + reg.estatus + '</td>' +
+          '<td><span class="badge ' + (esEntregado ? 'bg-success' : 'bg-secondary') + '">' + (esEntregado ? 'SI' : 'NO') + '</span></td>' +
+          '<td><strong>' + reg.fijo + '</strong></td>' +
+          '<td class="text-center">' +
+            '<button type="button" class="btn btn-sm ' + (esEntregado ? 'btn-secondary' : 'btn-success') + '" data-idx="' + indexReal + '">' +
+              (esEntregado ? 'Desmarcar' : 'Entregar') +
+            '</button>' +
+          '</td>';
+
+        const btnAccion = tr.querySelector('button');
+        btnAccion.addEventListener('click', function() {
+          alternarEntrega(indexReal);
+        });
+
+        tbody.appendChild(tr);
+      });
+    }
+
+    function alternarEntrega(index) {
+      if (index < 0 || index >= registros.length) return;
+      const actual = (registros[index].entregado || '').toUpperCase() === 'SI' || (registros[index].fijo || '').toUpperCase() === 'ENTREGADO';
+      registros[index].entregado = actual ? 'NO' : 'SI';
+      registros[index].fijo = actual ? '' : 'ENTREGADO';
+      guardarEnLocal();
+      filtrarTablaAdmin();
+    }
+
+    function filtrarTablaAdmin() {
+      const texto = document.getElementById('busquedaAdmin').value.toLowerCase().trim();
+      if (!texto) {
+        renderizarTabla(registros);
+        return;
+      }
+      const filtrados = registros.filter(function(r) {
+        if (esCancelado(r)) return false;
+        return (r.idRh || '').toLowerCase().includes(texto) ||
+               (r.nombre || '').toLowerCase().includes(texto) ||
+               (r.numCheque || '').toLowerCase().includes(texto);
+      });
+      renderizarTabla(filtrados);
+    }
+
+    function consultarYMarcar() {
+      const texto = document.getElementById('busquedaAdmin').value.toLowerCase().trim();
+      if (!texto) {
+        alert('Ingresa un ID RH, Nombre o Número de Cheque para consultar y marcar.');
+        return;
+      }
+      let encontrados = 0;
+      registros.forEach(function(r) {
+        if (esCancelado(r)) return;
+        if ((r.idRh || '').toLowerCase() === texto ||
+            (r.numCheque || '').toLowerCase() === texto ||
+            (r.nombre || '').toLowerCase().includes(texto)) {
+          r.entregado = 'SI';
+          r.fijo = 'ENTREGADO';
+          encontrados++;
+        }
+      });
+      if (encontrados > 0) {
+        guardarEnLocal();
+        filtrarTablaAdmin();
+        actualizarEstado('Se marcaron ' + encontrados + ' registro(s) como ENTREGADO', 'bg-primary');
+      } else {
+        alert('No se encontraron coincidencias activas.');
+      }
+    }
+
+    function verTodos() {
+      document.getElementById('busquedaAdmin').value = '';
+      renderizarTabla(registros);
+    }
+
+    function limpiarVista() {
+      document.getElementById('cuerpoTabla').innerHTML = '<tr><td colspan="15" class="text-center text-muted" style="padding: 2rem;">Vista limpiada. Haz clic en "Ver Todos" para mostrar los datos nuevamente.</td></tr>';
+    }
+
+    function descargarCSVEntregados() {
+      const entregados = registros.filter(function(r) {
+        if (esCancelado(r)) return false;
+        return (r.entregado || '').toUpperCase() === 'SI' || (r.fijo || '').toUpperCase() === 'ENTREGADO';
+      });
+      if (entregados.length === 0) {
+        alert('No hay registros marcados como entregados para descargar.');
+        return;
+      }
+
+      const encabezados = ['Fecha pago,ID RH,Nombre,Tipo pago,Unidad Adm.,Plaza Int.,Banco,Número de Cheque,Folio/Chq Ant.,Total pago,Est. Chq,Estatus,Entregado,Fijo'];
+      const filas = entregados.map(function(r) {
+        return [
+          r.fechaPago, r.idRh, '"' + r.nombre + '"', r.tipoPago, r.unidadAdm, r.plazaInt,
+          r.banco, r.numCheque, r.folioAnt, r.totalPago, r.estChq, r.estatus, 'SI', 'ENTREGADO'
+        ].join(',');
+      });
+
+      const contenidoCSV = '\uFEFF' + encabezados.concat(filas).join('\n');
+      const blob = new Blob([contenidoCSV], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const enlace = document.createElement('a');
+      enlace.href = url;
+      enlace.download = 'Cheques_Entregados_Edomex.csv';
+      document.body.appendChild(enlace);
+      enlace.click();
+      document.body.removeChild(enlace);
+      URL.revokeObjectURL(url);
+    }
+
+    function borrarDatosGuardados() {
+      if (confirm('¿Estás seguro de borrar todos los datos guardados en el navegador?')) {
+        try {
+          localStorage.removeItem('cheques_edomex');
+        } catch (err) {}
+        registros = [];
+        renderizarTabla([]);
+        actualizarEstado('Esperando selección de archivo CSV...', 'bg-secondary');
+      }
+    }
+
+    function buscarUsuario() {
+      const datoIngresado = normalizarTexto(document.getElementById('inputBusquedaUsuario').value);
+      const contenedor = document.getElementById('resultadoUsuario');
+
+      if (!datoIngresado) {
+        contenedor.innerHTML = '<div class="alert alert-warning">Por favor ingresa tu <strong>ID RH</strong> o tu <strong>Nombre completo</strong> para consultar.</div>';
+        return;
+      }
+
+      const resultados = registros.filter(function(r) {
+        if (esCancelado(r)) return false;
+        const idRegistro = normalizarTexto(r.idRh);
+        const nombreRegistro = normalizarTexto(r.nombre);
+        return idRegistro === datoIngresado || nombreRegistro === datoIngresado;
+      });
+
+      if (resultados.length === 0) {
+        contenedor.innerHTML = '<div class="alert alert-danger">No se encontró coincidencia activa con el <strong>ID RH</strong> o <strong>Nombre completo</strong> ingresado. Verifica que esté escrito correctamente.</div>';
+        return;
+      }
+
+      let html = '<div class="result-grid">';
+      resultados.forEach(function(r) {
+        const entregado = (r.entregado || '').toUpperCase() === 'SI' || (r.fijo || '').toUpperCase() === 'ENTREGADO';
+        const bloqueInstrucciones = entregado ? '' :
+          '<div class="instrucciones-entrega">' +
+            '<p><strong>Requisitos para recoger tu cheque:</strong></p>' +
+            '<p>Debes acudir a la <strong>Subdirección de Control de Pagos</strong> con tu <strong>INE y copia de la misma</strong> en donde debes colocar lo siguiente:</p>' +
+            '<ol>' +
+              '<li>Clave de Servidor.</li>' +
+              '<li>Leyenda: <em>Recibí cheque original por concepto de nómina.</em></li>' +
+              '<li>Tu nombre y tu firma.</li>' +
+            '</ol>' +
+            '<div class="horario-box">🕒 Horario de atención: Lunes a viernes de 9:00 a 18:00 horas.</div>' +
+          '</div>';
+
+        html +=
+          '<div class="result-card">' +
+            '<h4>' + r.nombre + '</h4>' +
+            '<p class="text-muted" style="font-size: 0.88rem;">ID RH: <strong>' + r.idRh + '</strong> | Unidad: ' + r.unidadAdm + '</p>' +
+            '<ul class="result-list">' +
+              '<li><strong>Número de Cheque:</strong> ' + r.numCheque + '</li>' +
+              '<li><strong>Fecha de Pago:</strong> ' + r.fechaPago + '</li>' +
+              '<li><strong>Banco:</strong> ' + r.banco + '</li>' +
+            '</ul>' +
+            '<div>' +
+              '<span class="badge ' + (entregado ? 'bg-success' : 'bg-primary') + '">' +
+                (entregado ? '✅ Cheque Entregado' : '⏳ Disponible / Pendiente de Entrega') +
+              '</span>' +
+            '</div>' +
+            bloqueInstrucciones +
+          '</div>';
+      });
+      html += '</div>';
+      contenedor.innerHTML = html;
+    }
+
+    // Asignación de eventos al cargar el documento
+    document.addEventListener('DOMContentLoaded', function() {
+      document.getElementById('tab-btn-usuario').addEventListener('click', function() {
+        activarPestana('usuario');
+      });
+
+      document.getElementById('tab-btn-admin').addEventListener('click', function() {
+        activarPestana('admin');
+      });
+
+      document.getElementById('btnIngresarAdmin').addEventListener('click', validarAccesoAdmin);
+      document.getElementById('inputPasswordAdmin').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+          validarAccesoAdmin();
+        }
+      });
+      document.getElementById('btnCerrarSesionAdmin').addEventListener('click', cerrarSesionAdmin);
+
+      document.getElementById('btnBuscarUsuario').addEventListener('click', buscarUsuario);
+      document.getElementById('inputBusquedaUsuario').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+          buscarUsuario();
+        }
+      });
+
+      document.getElementById('archivoCSV').addEventListener('change', cargarCSV);
+      document.getElementById('busquedaAdmin').addEventListener('keyup', filtrarTablaAdmin);
+      document.getElementById('btnConsultarMarcar').addEventListener('click', consultarYMarcar);
+      document.getElementById('btnVerTodos').addEventListener('click', verTodos);
+      document.getElementById('btnLimpiarVista').addEventListener('click', limpiarVista);
+      document.getElementById('btnDescargarCSV').addEventListener('click', descargarCSVEntregados);
+      document.getElementById('btnBorrarDatos').addEventListener('click', borrarDatosGuardados);
+
+      if (registros.length > 0) {
+        const activos = registros.filter(function(r) { return !esCancelado(r); });
+        actualizarEstado('Datos cargados en memoria: ' + activos.length + ' registros activos', 'bg-success');
+        renderizarTabla(activos);
+      }
+    });
+  </script>
+</body>
+</html>
